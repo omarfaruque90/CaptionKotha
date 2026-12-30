@@ -27,6 +27,10 @@ For normal users, go to the [Releases](https://github.com/omarfaruque90/CaptionK
 
 The first transcription downloads the selected Whisper model once.
 
+### Use from a phone
+
+Start CaptionKotha on a computer, keep the phone on the same Wi-Fi, and open the phone address printed in the app window, for example `http://192.168.1.10:8765`, in the phone browser. Upload, templates, fonts, editing, and export all work from the phone, while processing stays on the computer. Only use this on a Wi-Fi network you trust.
+
 ## Run from source
 
 You need Python 3.10 or newer and FFmpeg installed.
