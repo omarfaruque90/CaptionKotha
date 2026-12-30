@@ -219,5 +219,39 @@ document.querySelectorAll("[data-filter]").forEach(button => button.onclick = ()
 });
 $("search").addEventListener("input", renderTemplates);
 
+let lipiFonts = [];
+async function loadLipi(){
+  try{
+    const data = await api("/api/font-catalog");
+    lipiFonts = data.fonts;
+    renderLipi();
+  }catch(error){ /* catalog optional */ }
+}
+function renderLipi(){
+  const query = ($("lipiSearch").value || "").toLowerCase();
+  const shown = lipiFonts.filter(f =>
+    !query || f.name.toLowerCase().includes(query) || f.family.toLowerCase().includes(query) || f.designer.toLowerCase().includes(query)
+  ).slice(0, 30);
+  $("lipiList").innerHTML = shown.map(f => `
+    <div class="lipiItem">
+      <div><strong>${escapeHtml(f.name)}</strong><small>${escapeHtml(f.designer)}</small></div>
+      <button class="small" data-lipi="${escapeHtml(f.downloadUrl)}" data-name="${escapeHtml(f.name)}">${f.installed ? "Install kora ache" : "Install"}</button>
+    </div>`).join("") || "<small>Font paoa jayni.</small>";
+  document.querySelectorAll("[data-lipi]").forEach(button => button.onclick = async () => {
+    button.disabled = true; button.textContent = "Install hochhe...";
+    try{
+      const data = await api("/api/fonts/install", {method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({downloadUrl:button.dataset.lipi, name:button.dataset.name})});
+      await loadFonts();
+      $("fontSelect").value = data.font.id;
+      await applyFont(data.font);
+      button.textContent = "Install kora ache";
+      setStatus(data.message);
+    }catch(error){ button.disabled = false; button.textContent = "Install"; setStatus(error.message); }
+  });
+}
+$("lipiSearch").addEventListener("input", renderLipi);
+
 loadTemplates().then(()=>{ project={cues:demoCues}; renderCues(); updateSubtitle(1); });
 loadFonts();
+loadLipi();

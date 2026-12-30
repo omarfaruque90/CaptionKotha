@@ -274,6 +274,15 @@ BUNDLED_FONT_DOWNLOADS = {
     "BalooDa2.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/balooda2/BalooDa2%5Bwght%5D.ttf",
     "AnekBangla.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/anekbangla/AnekBangla%5Bwdth%2Cwght%5D.ttf",
     "NotoSansBengali.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosansbengali/NotoSansBengali%5Bwdth%2Cwght%5D.ttf",
+    # English premium-look caption fonts, all SIL Open Font License.
+    "Montserrat.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/montserrat/Montserrat%5Bwght%5D.ttf",
+    "Poppins-Bold.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/poppins/Poppins-Bold.ttf",
+    "Poppins-ExtraBold.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/poppins/Poppins-ExtraBold.ttf",
+    "BebasNeue-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/bebasneue/BebasNeue-Regular.ttf",
+    "Anton-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/anton/Anton-Regular.ttf",
+    "Oswald.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/oswald/Oswald%5Bwght%5D.ttf",
+    "ArchivoBlack-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/apache/archivoblack/ArchivoBlack-Regular.ttf",
+    "Inter.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/inter/Inter%5Bopsz%2Cwght%5D.ttf",
 }
 
 
@@ -328,6 +337,82 @@ def seed_bundled_fonts() -> list:
 @app.get("/api/fonts")
 def fonts():
     return {"fonts": seed_bundled_fonts()}
+
+
+@app.get("/api/font-catalog")
+def font_catalog():
+    """Lipighor free Bangla font catalog, built into the app.
+
+    Lipighor's EULA forbids redistributing its font files, so the app
+    ships the catalog and downloads each font from Lipighor itself,
+    straight onto the user's own device, when the user chooses it.
+    """
+    catalog_file = ROOT / "fonts" / "lipighor-free.json"
+    items = load_json(catalog_file, []) if catalog_file.exists() else []
+    installed = {item.get("family", "").lower() for item in seed_bundled_fonts()}
+    for item in items:
+        item["installed"] = item.get("family", "").lower() in installed
+    return {"fonts": items, "count": len(items)}
+
+
+class FontInstallIn(BaseModel):
+    downloadUrl: str
+    name: str = ""
+
+
+@app.post("/api/fonts/install")
+def install_font(payload: FontInstallIn):
+    url = payload.downloadUrl.strip()
+    if not url.startswith("https://lipighor.com/download/") or not url.endswith(".zip"):
+        raise HTTPException(400, "Shudhu Lipighor free font install kora jabe")
+    import io
+    import urllib.request
+    import zipfile
+    request = urllib.request.Request(url, headers={"User-Agent": "CaptionKotha"})
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            blob = response.read()
+    except Exception:
+        raise HTTPException(502, "Lipighor theke font download hoyni, internet check koro")
+    font_bytes = None
+    font_name = ""
+    if blob[:2] == b"PK":
+        archive = zipfile.ZipFile(io.BytesIO(blob))
+        candidates = [n for n in archive.namelist()
+                      if n.lower().endswith((".ttf", ".otf")) and "ansi" not in n.lower()]
+        if not candidates:
+            candidates = [n for n in archive.namelist() if n.lower().endswith((".ttf", ".otf"))]
+        if not candidates:
+            raise HTTPException(502, "Download-e font file paoa jayni")
+        candidates.sort(key=lambda n: ("unicode" not in n.lower(), len(n)))
+        font_name = Path(candidates[0]).name
+        font_bytes = archive.read(candidates[0])
+    elif blob[:4] in (b"\x00\x01\x00\x00", b"OTTO", b"true"):
+        font_name = re.sub(r"[^A-Za-z0-9]+", "", payload.name) + ".ttf"
+        font_bytes = blob
+    else:
+        raise HTTPException(502, "Lipighor theke font file aseni")
+    font_id = uuid.uuid4().hex[:12]
+    suffix = Path(font_name).suffix.lower() or ".ttf"
+    target = FONTS / f"{font_id}{suffix}"
+    target.write_bytes(font_bytes)
+    family = Path(font_name).stem
+    try:
+        from fontTools.ttLib import TTFont
+        font = TTFont(str(target))
+        for record in font["name"].names:
+            if record.nameID == 1:
+                family = record.toUnicode()
+                break
+    except Exception:
+        pass
+    item = {"id": font_id, "family": family, "file": target.name,
+            "originalName": font_name, "source": "Lipighor free"}
+    with lock:
+        items = load_json(DATA / "fonts.json", [])
+        items.append(item)
+        save_json(DATA / "fonts.json", items)
+    return {"font": item, "message": f"{family} install hoyeche, ekhon caption-e use korte parba"}
 
 
 @app.post("/api/fonts")
