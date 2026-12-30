@@ -1,0 +1,28 @@
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,"Noto Sans Bengali",sans-serif;background:#070b16;color:#f8fafc}
+header{height:72px;display:flex;justify-content:space-between;align-items:center;padding:0 24px;border-bottom:1px solid #1e293b;background:#0b1120;position:sticky;top:0;z-index:5}
+.brand{display:flex;gap:12px;align-items:center}.logo{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#f59e0b,#ef4444);font-size:26px;font-weight:900}
+.brand strong{display:block;font-size:20px}.brand small,.hint{color:#94a3b8}.badges span{border:1px solid #334155;border-radius:999px;padding:6px 10px;margin-left:6px;color:#cbd5e1;font-size:12px}
+main{display:grid;grid-template-columns:320px minmax(360px,1fr) 360px;gap:18px;padding:18px;max-width:1600px;margin:auto}
+.panel{background:#0f172a;border:1px solid #1e293b;border-radius:20px;padding:18px;height:fit-content}
+h2{font-size:16px;margin:22px 0 12px}.panel h2:first-child{margin-top:0}
+label{display:block;color:#cbd5e1;font-size:13px;margin:12px 0}input,select,textarea{width:100%;margin-top:6px;background:#020617;color:#fff;border:1px solid #334155;border-radius:12px;padding:11px}
+input[type=color]{height:44px;padding:4px}button{border:1px solid #334155;background:#1e293b;color:#fff;border-radius:12px;padding:11px 14px;cursor:pointer;font-weight:700}
+button:hover{border-color:#f59e0b}.primary{background:linear-gradient(135deg,#f59e0b,#f97316);color:#111827;border:0;width:100%;margin-top:8px}
+.ghost{width:100%;margin-top:8px;background:transparent}.small{width:auto;margin:0;padding:7px 12px}
+.drop{border:1.5px dashed #475569;border-radius:16px;padding:22px;text-align:center;cursor:pointer}.drop input,.fileBtn input{display:none}.drop strong,.drop small{display:block}.drop small{color:#94a3b8;margin-top:6px}
+.fileBtn{border:1px solid #334155;border-radius:12px;padding:12px;text-align:center;cursor:pointer;background:#1e293b;color:#fff;font-weight:700}
+.status{background:#111827;border:1px solid #1f2937;padding:12px;border-radius:12px;color:#fde68a;line-height:1.5}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row button{margin-top:0}
+.stageWrap{display:flex;flex-direction:column;gap:14px}.stage{position:relative;background:radial-gradient(circle at 50% 20%,#334155,#020617 65%);border:1px solid #1e293b;border-radius:24px;overflow:hidden;min-height:620px;display:grid;place-items:center}
+video{width:100%;height:100%;max-height:760px;object-fit:contain;display:none}.empty{text-align:center;color:#cbd5e1}.empty span{font-size:54px;display:block}.empty strong,.empty small{display:block;margin-top:8px}
+.subtitle{position:absolute;left:6%;right:6%;bottom:12%;text-align:center;font-weight:900;line-height:1.25;text-shadow:0 3px 0 #000,0 0 18px #000;pointer-events:none}
+.subtitle.center{bottom:auto;top:46%}.subtitle.top{bottom:auto;top:8%}.subtitle .active{transform:scale(1.12);display:inline-block}
+.exportBar{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}.exportBar .primary{margin:0}
+.sectionHead{display:flex;justify-content:space-between;align-items:center}.filters{display:flex;gap:6px;flex-wrap:wrap}.filters button{padding:7px 10px;font-size:12px}.filters .active{background:#f59e0b;color:#111827}
+.template{border:1px solid #263449;border-radius:16px;padding:14px;margin-top:12px;background:#111827;cursor:pointer}.template.selected{border-color:#f59e0b;box-shadow:0 0 0 1px #f59e0b}
+.templatePreview{min-height:86px;border-radius:12px;background:linear-gradient(145deg,#1e3a5f,#111827);display:grid;place-items:center;text-align:center;padding:14px;font-weight:900;line-height:1.3}
+.templateMeta{display:flex;justify-content:space-between;gap:8px;margin-top:10px}.templateMeta small{color:#94a3b8}.pill{font-size:11px;border:1px solid #475569;border-radius:999px;padding:3px 7px;color:#cbd5e1}
+.cue{display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:center;margin:8px 0}.cue time{color:#fbbf24;font-size:12px}.cue textarea{margin:0;resize:vertical}
+@media(max-width:1100px){main{grid-template-columns:1fr}.stage{min-height:520px}.badges{display:none}}
+
+.subtitle span{margin:0 .08em}

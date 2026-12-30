@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CaptionKotha, Open Source Subtitle Studio</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="logo">ক</span><div><strong>CaptionKotha</strong><small>Open source subtitle studio</small></div></div>
+    <div class="badges"><span>Free</span><span>No watermark</span><span>Local</span></div>
+  </header>
+
+  <main>
+    <section class="panel controls">
+      <h2>1. Video upload</h2>
+      <label class="drop" id="drop">
+        <input type="file" id="mediaInput" accept="video/*,audio/*">
+        <strong>Video ba audio select koro</strong>
+        <small>MP4, MOV, MKV, WebM, MP3, WAV</small>
+      </label>
+      <label>Voice language
+        <select id="language"><option value="auto">Auto detect</option><option value="bn">বাংলা</option><option value="en">English</option><option value="hi">Hindi</option></select>
+      </label>
+      <label>Quality
+        <select id="model"><option value="tiny">Fast</option><option value="base">Balanced</option><option value="small" selected>Best, Bangla</option><option value="medium">Extra best, slow</option></select>
+      </label>
+      <button id="startBtn" class="primary">Auto subtitle banau</button>
+      <button id="demoBtn" class="ghost">Demo diye dekho</button>
+      <p id="status" class="status">Video dile audio read kore subtitle baniye dibo.</p>
+
+      <h2>2. Nijer font</h2>
+      <label class="fileBtn">Font upload, TTF ba OTF<input type="file" id="fontInput" accept=".ttf,.otf"></label>
+      <label>Font select<select id="fontSelect"><option value="">Template-er font</option></select></label>
+
+      <h2>3. Style thik koro</h2>
+      <div class="grid2">
+        <label>Text color<input type="color" id="primaryColor"></label>
+        <label>Highlight<input type="color" id="highlightColor"></label>
+        <label>Size<input type="range" id="fontSize" min="24" max="84"></label>
+        <label>Position<select id="position"><option value="bottom">Bottom</option><option value="center">Center</option><option value="top">Top</option></select></label>
+        <label>Animation<select id="animation"><option value="highlight">Word highlight</option><option value="karaoke">Karaoke</option><option value="pop">Pop</option><option value="fade">Fade</option><option value="none">None</option></select></label>
+        <label>Words per line<input type="number" id="wordsPerCue" min="1" max="12"></label>
+      </div>
+
+      <h2>4. Template publish</h2>
+      <label>Template name<input id="templateName" placeholder="Amar Reels Style"></label>
+      <label>Tomar name<input id="authorName" placeholder="Omar"></label>
+      <div class="row">
+        <button id="publishBtn" class="primary">Public publish</button>
+        <button id="privateBtn" class="ghost">Private save</button>
+      </div>
+      <small class="hint">Public template gallery-te jabe, je keu use korte parbe. Paid ba onner copyright template publish koro na.</small>
+    </section>
+
+    <section class="stageWrap">
+      <div class="stage" id="stage">
+        <video id="video" controls playsinline></video>
+        <div class="empty" id="empty"><span>🎬</span><strong>Tomar video ekhane asbe</strong><small>Subtitle live preview dekhte parba</small></div>
+        <div id="subtitle" class="subtitle"></div>
+      </div>
+      <div class="exportBar">
+        <button data-export="mp4" class="primary">MP4 export</button>
+        <button data-export="srt">SRT</button>
+        <button data-export="ass">ASS</button>
+      </div>
+      <section class="panel cues">
+        <div class="sectionHead"><h2>Subtitle edit</h2><button id="saveCues" class="ghost small">Save</button></div>
+        <div id="cueList"><p class="hint">Subtitle ready hole ekhane line gulo asbe. Bhul shobdo thik kore Save dao.</p></div>
+      </section>
+    </section>
+
+    <section class="panel gallery">
+      <div class="sectionHead"><h2>Template Gallery</h2></div>
+      <div class="filters">
+        <button data-filter="all" class="active">Sob</button>
+        <button data-filter="official">Official</button>
+        <button data-filter="public">Public</button>
+        <button data-filter="private">Amar</button>
+      </div>
+      <input id="search" placeholder="Template khujo, Reels, Podcast, Bangla">
+      <div id="templates"></div>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
