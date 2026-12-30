@@ -395,7 +395,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                 end = words[index + 1]["start"] if index + 1 < len(words) else cue["end"]
                 parts = []
                 for other_index, other in enumerate(words):
-                    word_text = clean_ass_text(other["text"].upper() if style.uppercase else other["text"])
+                    raw_word = other.get("text") or other.get("word") or ""
+                    word_text = clean_ass_text(raw_word.upper() if style.uppercase else raw_word)
                     if other_index == index:
                         parts.append("{\\c" + ass_color(style.highlightColor) + "\\fscx112\\fscy112}" + word_text +
                                      "{\\c" + ass_color(style.primaryColor) + "\\fscx100\\fscy100}")
