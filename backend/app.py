@@ -84,6 +84,7 @@ class ExportIn(BaseModel):
     fontId: str | None = None
     format: str = "mp4"
     style: Style | None = None
+    musicVolume: float = 0.18
 
 
 def load_json(path: Path, default):
@@ -593,6 +594,20 @@ def build_srt(meta: dict) -> str:
     return "\n".join(blocks)
 
 
+@app.post("/api/projects/{project_id}/music")
+async def upload_music(project_id: str, file: UploadFile = File(...)):
+    folder = project_dir(project_id)
+    ext = Path(file.filename or "music.mp3").suffix.lower()
+    if ext not in (".mp3", ".wav", ".m4a", ".ogg", ".aac"):
+        raise HTTPException(400, "Music file mp3, wav, m4a, ogg ba aac hote hobe")
+    name = f"music{ext}"
+    (folder / name).write_bytes(await file.read())
+    meta = load_json(folder / "project.json", {})
+    meta["music"] = name
+    (folder / "project.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+    return {"ok": True, "music": name, "message": "Music add hoyeche. Export-e background music bajbe."}
+
+
 @app.post("/api/projects/{project_id}/export")
 def export_project(project_id: str, payload: ExportIn):
     folder = project_dir(project_id)
@@ -622,13 +637,20 @@ def export_project(project_id: str, payload: ExportIn):
     media = folder / meta["media"]
     output = folder / "captionkotha-output.mp4"
     # Relative paths avoid FFmpeg filter escaping problems.
-    result = subprocess.run(
-        ["ffmpeg", "-y", "-i", media.name,
-         "-vf", f"ass=subtitles.ass:fontsdir={fonts_dir}",
-         "-c:v", "libx264", "-preset", "veryfast", "-crf", "19",
-         "-c:a", "copy", output.name],
-        cwd=folder, capture_output=True, text=True, timeout=3600,
-    )
+    music = meta.get("music")
+    if music and (folder / music).exists():
+        volume = max(0.0, min(1.0, payload.musicVolume))
+        cmd = ["ffmpeg", "-y", "-i", media.name, "-stream_loop", "-1", "-i", music,
+               "-filter_complex",
+               f"[0:v]ass=subtitles.ass:fontsdir={fonts_dir}[v];[1:a]volume={volume}[bg];[0:a][bg]amix=inputs=2:duration=first:dropout_transition=0[a]",
+               "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "19",
+               "-c:a", "aac", "-shortest", output.name]
+    else:
+        cmd = ["ffmpeg", "-y", "-i", media.name,
+               "-vf", f"ass=subtitles.ass:fontsdir={fonts_dir}",
+               "-c:v", "libx264", "-preset", "veryfast", "-crf", "19",
+               "-c:a", "copy", output.name]
+    result = subprocess.run(cmd, cwd=folder, capture_output=True, text=True, timeout=3600)
     if result.returncode != 0:
         raise HTTPException(500, "Video export fail koreche. FFmpeg log check koro.")
     return {"download": f"/api/projects/{project_id}/files/captionkotha-output.mp4"}

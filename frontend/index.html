@@ -68,6 +68,14 @@
         <div class="sectionHead"><h2>Template choose koro</h2><small class="hint">Click korlei preview-te boshe jabe</small></div>
         <div id="templateStrip" class="templateStrip"></div>
       </section>
+      <section class="panel">
+        <div class="sectionHead"><h2>Background music add koro</h2><small class="hint">Optional</small></div>
+        <label class="fileBtn">Music select koro, MP3 ba WAV<input id="musicFile" type="file" accept="audio/*"></label>
+        <label>Music volume <span id="musicVolumeLabel">18%</span>
+          <input id="musicVolume" type="range" min="0" max="60" value="18">
+        </label>
+        <small class="hint" id="musicStatus">Music na dile shudhu voice thakbe. Music dile voice-er niche halka kore bajbe.</small>
+      </section>
       <div class="exportBar">
         <button data-export="mp4" class="primary">MP4 export</button>
         <button data-export="srt">SRT</button>

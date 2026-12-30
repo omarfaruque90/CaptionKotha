@@ -232,7 +232,7 @@ document.querySelectorAll("[data-export]").forEach(button => button.onclick = as
   try{
     const data = await api(`/api/projects/${project.id}/export`, {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
       templateId:selectedTemplate.id, fontId:$("fontSelect").value || null,
-      format:button.dataset.export, style
+      format:button.dataset.export, style, musicVolume:Number($("musicVolume").value)/100
     })});
     const link = document.createElement("a");
     link.href = data.download; link.download = ""; link.click();
@@ -283,3 +283,19 @@ $("lipiSearch").addEventListener("input", renderLipi);
 loadTemplates().then(()=>{ project={cues:demoCues}; renderCues(); updateSubtitle(1); });
 loadFonts();
 loadLipi();
+
+$("musicVolume").addEventListener("input", event => {
+  $("musicVolumeLabel").textContent = `${event.target.value}%`;
+});
+$("musicFile").addEventListener("change", async event => {
+  const file = event.target.files[0];
+  if(!file) return;
+  if(!project?.id){ setStatus("Music add korte age video diye subtitle banau."); return; }
+  const form = new FormData();
+  form.append("file", file);
+  try{
+    const data = await api(`/api/projects/${project.id}/music`, {method:"POST", body:form});
+    $("musicStatus").textContent = `${file.name} add hoyeche. MP4 export-e background music bajbe.`;
+    setStatus(data.message);
+  }catch(error){ setStatus(error.message); }
+});
