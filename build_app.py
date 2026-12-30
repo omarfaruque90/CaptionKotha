@@ -31,10 +31,13 @@ def main() -> None:
 
     subprocess.run([sys.executable, str(ROOT / "assets" / "make_icon.py")], check=True)
     icon = ROOT / "assets" / ("icon.ico" if platform.system() == "Windows" else "icon.png")
+    if not icon.exists() or icon.stat().st_size == 0:
+        raise SystemExit(f"Icon file nai: {icon}")
+    print("Icon:", icon, icon.stat().st_size)
 
     cmd = [
         sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean",
-        "--name", "CaptionKotha",
+        "--name", "CaptionKotha", "--windowed",
         "--icon", str(icon),
         "--collect-all", "webview",
         "--add-data", add_data("frontend", "frontend"),
