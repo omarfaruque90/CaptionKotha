@@ -90,10 +90,14 @@ $("video").addEventListener("timeupdate", e => updateSubtitle(e.target.currentTi
 $("mediaInput").addEventListener("change", e => {
   mediaFile = e.target.files[0];
   if(!mediaFile) return;
-  $("video").src = URL.createObjectURL(mediaFile);
-  $("video").style.display = "block";
+  const video = $("video");
+  video.src = URL.createObjectURL(mediaFile);
+  video.style.display = "block";
   $("empty").style.display = "none";
-  setStatus(`${mediaFile.name} select hoyeche. Ebar Auto subtitle banau button chap dao.`);
+  video.muted = true;
+  video.play().catch(()=>{});
+  updateSubtitle(1);
+  setStatus(`${mediaFile.name} preview cholche. Ebar Auto subtitle banau button chap dao.`);
 });
 
 $("startBtn").onclick = async () => {
@@ -168,13 +172,28 @@ async function loadFonts(){
   $("fontSelect").innerHTML = `<option value="">Template-er font</option>` +
     data.fonts.map(f=>`<option value="${f.id}">${escapeHtml(f.family)}</option>`).join("");
   $("fontSelect").dataset.fonts = JSON.stringify(data.fonts);
+  for(const font of data.fonts){
+    try{
+      const face = new FontFace(font.family, `url(/api/fonts/${font.id}/file)`);
+      await face.load(); document.fonts.add(face);
+    }catch(error){ /* preview optional */ }
+  }
+  updateSubtitle($("video").currentTime || 1);
 }
 async function applyFont(font){
-  if(!font){ customFontFamily=""; updateSubtitle(0); return; }
+  if(!font){
+    customFontFamily="";
+    $("currentFont").textContent = `Ekhon use hochhe: ${style?.fontFamily || "Template-er font"}`;
+    $("fontPreviewText").style.fontFamily = style?.fontFamily || "";
+    updateSubtitle($("video").currentTime || 1);
+    return;
+  }
   const face = new FontFace(font.family, `url(/api/fonts/${font.id}/file)`);
   await face.load(); document.fonts.add(face);
   customFontFamily = font.family;
-  updateSubtitle($("video").currentTime || 0);
+  $("currentFont").textContent = `Ekhon use hochhe: ${font.family}`;
+  $("fontPreviewText").style.fontFamily = font.family;
+  updateSubtitle($("video").currentTime || 1);
 }
 $("fontSelect").addEventListener("change", async e => {
   const fonts = JSON.parse(e.target.dataset.fonts || "[]");
