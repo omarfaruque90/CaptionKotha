@@ -115,6 +115,7 @@ $("startBtn").onclick = async () => {
   form.append("file", mediaFile);
   form.append("language", $("language").value);
   form.append("model", $("model").value);
+  form.append("mode", $("mode").value);
   setStatus("Upload hochhe...");
   try{
     const data = await api("/api/projects", {method:"POST", body:form});

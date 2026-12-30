@@ -170,14 +170,14 @@ def group_words(words: list[dict], words_per_cue: int = 4) -> list[dict]:
     return cues
 
 
-def transcribe(project_id: str, media: Path, language: str, model_name: str) -> None:
+def transcribe(project_id: str, media: Path, language: str, model_name: str, mode: str = "voice") -> None:
     folder = PROJECTS / project_id
     try:
         jobs[project_id] = {"status": "extracting", "message": "Audio read kora hochhe"}
         audio = folder / "audio.wav"
         probe = run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", str(media)])
         if probe.returncode == 0 and not (probe.stdout or "").strip():
-            raise RuntimeError("Ei video-te voice ba audio track nai. Voice ache emon video dao, music-only video theke subtitle hobe na.")
+            raise RuntimeError("Ei video-te audio track nai. Voice ba gan ache emon video dao.")
         result = run(["ffmpeg", "-y", "-i", str(media), "-map", "0:a:0", "-vn", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", str(audio)])
         if result.returncode != 0 or not audio.exists():
             (folder / "ffmpeg-error.log").write_text((result.stderr or "")[-4000:], encoding="utf-8")
@@ -192,10 +192,16 @@ def transcribe(project_id: str, media: Path, language: str, model_name: str) -> 
         cache = os.environ.get("CAPTIONKOTHA_MODEL_CACHE") or None
         model = WhisperModel(model_name, device="auto", compute_type="int8", download_root=cache)
         lang = None if language == "auto" else language
-        prompt = "এটি বাংলা ভাষার ভিডিও।" if language == "bn" else None
+        song = mode == "song"
+        if song:
+            prompt = "এটি একটি গান। গানের কথা লিখুন।" if language in ("auto", "bn") else "These are song lyrics. Write the sung words."
+        else:
+            prompt = "এটি বাংলা ভাষার ভিডিও।" if language == "bn" else None
         segments, info = model.transcribe(
-            str(audio), language=lang, vad_filter=True, beam_size=5,
+            str(audio), language=lang, vad_filter=not song, beam_size=5,
             word_timestamps=True, initial_prompt=prompt,
+            condition_on_previous_text=not song,
+            no_speech_threshold=0.9 if song else 0.6,
         )
         segments = list(segments)
         # Bangla-first: if auto detect lands outside the supported
@@ -464,11 +470,14 @@ async def create_project(
     file: UploadFile = File(...),
     language: str = Form("auto"),
     model: str = Form("small"),
+    mode: str = Form("voice"),
 ):
     if language not in ("auto", "bn", "en", "hi"):
         raise HTTPException(400, "language auto, bn, en ba hi hote hobe")
     if model not in ("tiny", "base", "small", "medium"):
         raise HTTPException(400, "model thik nei")
+    if mode not in ("voice", "song"):
+        raise HTTPException(400, "mode voice ba song hote hobe")
     suffix = Path(file.filename or "video.mp4").suffix.lower() or ".mp4"
     if suffix not in (".mp4", ".mov", ".mkv", ".webm", ".mp3", ".wav", ".m4a", ".ogg"):
         raise HTTPException(400, "Ei file format support kore na")
@@ -482,7 +491,7 @@ async def create_project(
             "status": "processing", "cues": [], **info}
     save_json(folder / "project.json", meta)
     jobs[project_id] = {"status": "queued", "message": "Shuru hochhe"}
-    threading.Thread(target=transcribe, args=(project_id, media, language, model), daemon=True).start()
+    threading.Thread(target=transcribe, args=(project_id, media, language, model, mode), daemon=True).start()
     return {"project": meta}
 
 
