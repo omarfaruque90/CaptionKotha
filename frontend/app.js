@@ -117,7 +117,8 @@ async function pollProject(){
     setStatus(project.job?.message || project.status);
     if(project.status === "ready"){
       renderCues(); updateSubtitle(0);
-      setStatus(`Subtitle ready. Language: ${project.language || "auto"}. Template choose kore export dao.`);
+      const langNames = {bn:"বাংলা", en:"English", hi:"Hindi"};
+      setStatus(`Subtitle ready. Voice detect hoyeche: ${langNames[project.language] || project.language || "auto"}. Template choose kore export dao.`);
       return;
     }
     if(project.status === "error") return;

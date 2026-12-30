@@ -11,3 +11,6 @@ build-bin/
 dist/
 installer/Output/
 *.spec
+
+fonts/*.ttf
+fonts/*.otf

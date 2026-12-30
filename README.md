@@ -9,7 +9,8 @@ CaptionKotha is free, local-first subtitle software for content creators. Upload
 ## Features
 
 - Automatic subtitles with word-by-word timing
-- Bangla, English, Hindi, and auto language detection
+- Bangla-first for Bangladesh creators: auto voice language detection, subtitle in the detected voice language, best Bangla quality selected by default
+- Bangla, English, and Hindi voice support
 - 10 official subtitle templates
 - Community template gallery, publish your template publicly so anyone can use it
 - Upload your own TTF or OTF font

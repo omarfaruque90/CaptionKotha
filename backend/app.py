@@ -187,9 +187,20 @@ def transcribe(project_id: str, media: Path, language: str, model_name: str) -> 
         cache = os.environ.get("CAPTIONKOTHA_MODEL_CACHE") or None
         model = WhisperModel(model_name, device="auto", compute_type="int8", download_root=cache)
         lang = None if language == "auto" else language
+        prompt = "এটি বাংলা ভাষার ভিডিও।" if language == "bn" else None
         segments, info = model.transcribe(
-            str(audio), language=lang, vad_filter=True, beam_size=5, word_timestamps=True
+            str(audio), language=lang, vad_filter=True, beam_size=5,
+            word_timestamps=True, initial_prompt=prompt,
         )
+        segments = list(segments)
+        # Bangla-first: if auto detect lands outside the supported
+        # languages, retry as Bangla instead of giving wrong subtitles.
+        if language == "auto" and info.language not in ("bn", "en", "hi"):
+            segments, info = model.transcribe(
+                str(audio), language="bn", vad_filter=True, beam_size=5,
+                word_timestamps=True, initial_prompt="এটি বাংলা ভাষার ভিডিও।",
+            )
+            segments = list(segments)
         words = []
         for segment in segments:
             if segment.words:
@@ -206,6 +217,7 @@ def transcribe(project_id: str, media: Path, language: str, model_name: str) -> 
         meta.update({
             "status": "ready",
             "language": info.language,
+            "subtitleLanguage": info.language,
             "languageProbability": round(info.language_probability, 3),
             "cues": group_words(words),
         })
@@ -256,10 +268,44 @@ def create_template(payload: TemplateIn):
                        else "Template private save hoyeche"}
 
 
+def seed_bundled_fonts() -> list:
+    """Copy bundled Bangla fonts into the data folder and register them."""
+    items = load_json(DATA / "fonts.json", [])
+    known = {item.get("file") for item in items}
+    bundled = ROOT / "fonts"
+    changed = False
+    if bundled.exists():
+        for source in sorted(bundled.glob("*.ttf")) + sorted(bundled.glob("*.otf")):
+            target = FONTS / source.name
+            if not target.exists():
+                shutil.copy2(source, target)
+            if source.name not in known:
+                family = source.stem.replace("-", " ")
+                try:
+                    from fontTools.ttLib import TTFont
+                    font = TTFont(str(source))
+                    for record in font["name"].names:
+                        if record.nameID == 1:
+                            family = record.toUnicode()
+                            break
+                except Exception:
+                    pass
+                items.append({
+                    "id": "bundled-" + source.stem.lower(),
+                    "family": family,
+                    "file": source.name,
+                    "originalName": source.name,
+                    "bundled": True,
+                })
+                changed = True
+    if changed:
+        save_json(DATA / "fonts.json", items)
+    return items
+
+
 @app.get("/api/fonts")
 def fonts():
-    items = load_json(DATA / "fonts.json", [])
-    return {"fonts": items}
+    return {"fonts": seed_bundled_fonts()}
 
 
 @app.post("/api/fonts")

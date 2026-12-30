@@ -34,6 +34,7 @@ def main() -> None:
         "--name", "CaptionKotha",
         "--add-data", add_data("frontend", "frontend"),
         "--add-data", add_data("templates", "templates"),
+        "--add-data", add_data("fonts", "fonts"),
         "--add-data", add_data("build-bin", "bin"),
         "--collect-all", "faster_whisper",
         "--collect-all", "ctranslate2",
