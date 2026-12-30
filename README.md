@@ -13,7 +13,11 @@ CaptionKotha is free, local-first subtitle software for content creators. Upload
 - Bangla, English, and Hindi voice support
 - 10 official subtitle templates
 - Community template gallery, publish your template publicly so anyone can use it
-- Upload your own TTF or OTF font
+- Upload your own TTF or OTF font, with live font preview
+- 215 free Lipighor Bangla fonts in a built-in catalog, one-click install
+- 20 best English caption fonts built in: Montserrat, Poppins, Bebas Neue, Anton, Oswald, Inter and more
+- Own app window on Windows, macOS and Linux, no browser needed
+- Android app for creators with no computer
 - Word highlight, karaoke, pop, and fade animations
 - Subtitle editor
 - Export MP4 with burned-in subtitles, SRT, and styled ASS
@@ -28,9 +32,9 @@ For normal users, go to the [Releases](https://github.com/omarfaruque90/CaptionK
 
 The first transcription downloads the selected Whisper model once.
 
-### Use from a phone
+### Phone
 
-Start CaptionKotha on a computer, keep the phone on the same Wi-Fi, and open the phone address printed in the app window, for example `http://192.168.1.10:8765`, in the phone browser. Upload, templates, fonts, editing, and export all work from the phone, while processing stays on the computer. Only use this on a Wi-Fi network you trust.
+Download `CaptionKotha-Android.apk` from Releases and install it on your Android phone. Captions are made on the phone itself, no computer needed.
 
 ## Run from source
 
@@ -78,3 +82,8 @@ Please only publish templates you made yourself or templates with a free licence
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
+
+
+## Star and community
+
+If CaptionKotha helps your videos, please give the repo a star. It helps other creators find it. Template makers are welcome: design a subtitle template, publish it in the gallery, and anyone can use it with your name as credit.
