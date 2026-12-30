@@ -268,11 +268,33 @@ def create_template(payload: TemplateIn):
                        else "Template private save hoyeche"}
 
 
+BUNDLED_FONT_DOWNLOADS = {
+    "HindSiliguri-Bold.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/hindsiliguri/HindSiliguri-Bold.ttf",
+    "HindSiliguri-SemiBold.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/hindsiliguri/HindSiliguri-SemiBold.ttf",
+    "BalooDa2.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/balooda2/BalooDa2%5Bwght%5D.ttf",
+    "AnekBangla.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/anekbangla/AnekBangla%5Bwdth%2Cwght%5D.ttf",
+    "NotoSansBengali.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosansbengali/NotoSansBengali%5Bwdth%2Cwght%5D.ttf",
+}
+
+
 def seed_bundled_fonts() -> list:
-    """Copy bundled Bangla fonts into the data folder and register them."""
+    """Install bundled Bangla fonts into the data folder and register them.
+
+    Fonts ship in the packaged app. From source, missing fonts download
+    once from Google Fonts, all SIL Open Font License families.
+    """
     items = load_json(DATA / "fonts.json", [])
     known = {item.get("file") for item in items}
     bundled = ROOT / "fonts"
+    bundled.mkdir(parents=True, exist_ok=True)
+    for filename, url in BUNDLED_FONT_DOWNLOADS.items():
+        target = bundled / filename
+        if not target.exists():
+            try:
+                import urllib.request
+                urllib.request.urlretrieve(url, target)
+            except Exception:
+                pass
     changed = False
     if bundled.exists():
         for source in sorted(bundled.glob("*.ttf")) + sorted(bundled.glob("*.otf")):
