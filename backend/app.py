@@ -10,6 +10,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import threading
 import uuid
 from pathlib import Path
@@ -19,9 +20,16 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-ROOT = Path(__file__).resolve().parent.parent
+if getattr(sys, "frozen", False):
+    ROOT = Path(getattr(sys, "_MEIPASS", Path(sys.executable).resolve().parent))
+    DATA = Path(os.environ.get("CAPTIONKOTHA_DATA") or Path.home() / "CaptionKotha" / "data")
+    bundled_bin = ROOT / "bin"
+    if bundled_bin.exists():
+        os.environ["PATH"] = str(bundled_bin) + os.pathsep + os.environ.get("PATH", "")
+else:
+    ROOT = Path(__file__).resolve().parent.parent
+    DATA = Path(os.environ.get("CAPTIONKOTHA_DATA") or ROOT / "data")
 FRONTEND = ROOT / "frontend"
-DATA = ROOT / "data"
 PROJECTS = DATA / "projects"
 FONTS = DATA / "fonts"
 TEMPLATES_FILE = DATA / "templates.json"

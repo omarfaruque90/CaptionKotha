@@ -18,7 +18,16 @@ CaptionKotha is free, local-first subtitle software for content creators. Upload
 - Export MP4 with burned-in subtitles, SRT, and styled ASS
 - MIT licence, free for everyone
 
-## Run it
+## Download and install
+
+For normal users, go to the [Releases](https://github.com/omarfaruque90/CaptionKotha/releases) page:
+
+- **Windows:** download `CaptionKotha-Setup.exe`, double-click, install, then open CaptionKotha from the desktop shortcut. No Python or FFmpeg install needed.
+- **macOS and Linux:** download the zip for your system, unzip, and run the CaptionKotha app inside.
+
+The first transcription downloads the selected Whisper model once.
+
+## Run from source
 
 You need Python 3.10 or newer and FFmpeg installed.
 

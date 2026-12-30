@@ -6,3 +6,8 @@ data/fonts/*
 !data/fonts/.gitkeep
 *.pyc
 .env
+build/
+build-bin/
+dist/
+installer/Output/
+*.spec
