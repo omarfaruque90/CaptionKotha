@@ -44,6 +44,15 @@ function renderTemplates(){
   document.querySelectorAll(".template").forEach(card => card.onclick = () => {
     selectTemplate(templates.find(t => t.id === card.dataset.id));
   });
+  $("templateStrip").innerHTML = templates.map(t => `
+    <button class="stripCard ${selectedTemplate?.id===t.id ? "selected":""}" data-strip="${t.id}">
+      <span class="stripPreview" style="font-family:'${escapeHtml(t.style.fontFamily)}';color:${t.style.primaryColor}">আমার কথা <b style="color:${t.style.highlightColor}">subtitle</b></span>
+      <small>${escapeHtml(t.name)}</small>
+    </button>`).join("");
+  document.querySelectorAll("[data-strip]").forEach(card => card.onclick = () => {
+    selectTemplate(templates.find(t => t.id === card.dataset.strip));
+    setStatus(`${selectedTemplate.name} template boshe geche.`);
+  });
 }
 function selectTemplate(template, render=true){
   selectedTemplate = template;
