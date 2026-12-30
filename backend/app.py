@@ -174,6 +174,9 @@ def transcribe(project_id: str, media: Path, language: str, model_name: str) -> 
     try:
         jobs[project_id] = {"status": "extracting", "message": "Audio read kora hochhe"}
         audio = folder / "audio.wav"
+        probe = run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", str(media)])
+        if probe.returncode == 0 and not (probe.stdout or "").strip():
+            raise RuntimeError("Ei video-te voice ba audio track nai. Voice ache emon video dao, music-only video theke subtitle hobe na.")
         result = run(["ffmpeg", "-y", "-i", str(media), "-map", "0:a:0", "-vn", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", str(audio)])
         if result.returncode != 0 or not audio.exists():
             (folder / "ffmpeg-error.log").write_text((result.stderr or "")[-4000:], encoding="utf-8")
