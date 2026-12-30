@@ -174,9 +174,10 @@ def transcribe(project_id: str, media: Path, language: str, model_name: str) -> 
     try:
         jobs[project_id] = {"status": "extracting", "message": "Audio read kora hochhe"}
         audio = folder / "audio.wav"
-        result = run(["ffmpeg", "-y", "-i", str(media), "-vn", "-ac", "1", "-ar", "16000", str(audio)])
-        if result.returncode != 0:
-            raise RuntimeError("Audio ber kora jayni. File-ta check koro.")
+        result = run(["ffmpeg", "-y", "-i", str(media), "-map", "0:a:0", "-vn", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", str(audio)])
+        if result.returncode != 0 or not audio.exists():
+            (folder / "ffmpeg-error.log").write_text((result.stderr or "")[-4000:], encoding="utf-8")
+            raise RuntimeError("Audio ber kora jayni. Video-te voice ache kina check koro, tarpor abar try koro.")
 
         jobs[project_id] = {"status": "transcribing", "message": "Auto subtitle banano hochhe, ektu opekkha koro"}
         try:
