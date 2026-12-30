@@ -29,9 +29,14 @@ def main() -> None:
     for tool in (ffmpeg, ffprobe):
         shutil.copy2(tool, bin_dir / Path(tool).name)
 
+    subprocess.run([sys.executable, str(ROOT / "assets" / "make_icon.py")], check=True)
+    icon = ROOT / "assets" / ("icon.ico" if platform.system() == "Windows" else "icon.png")
+
     cmd = [
         sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean",
         "--name", "CaptionKotha",
+        "--icon", str(icon),
+        "--collect-all", "webview",
         "--add-data", add_data("frontend", "frontend"),
         "--add-data", add_data("templates", "templates"),
         "--add-data", add_data("fonts", "fonts"),

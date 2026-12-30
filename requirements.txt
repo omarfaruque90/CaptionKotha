@@ -3,3 +3,5 @@ uvicorn[standard]>=0.29
 python-multipart>=0.0.9
 faster-whisper>=1.0
 fonttools>=4.50
+pywebview>=5.0
+pillow>=10.0

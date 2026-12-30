@@ -14,3 +14,8 @@ installer/Output/
 
 fonts/*.ttf
 fonts/*.otf
+
+assets/*.png
+assets/*.ico
+frontend/favicon.png
+android/app/src/main/res/mipmap-xxxhdpi/*.png

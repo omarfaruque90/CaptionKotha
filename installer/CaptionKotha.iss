@@ -16,6 +16,8 @@ OutputBaseFilename=CaptionKotha-Setup
 Compression=lzma
 SolidCompression=yes
 WizardStyle=modern
+SetupIconFile=..\assets\icon.ico
+UninstallDisplayIcon={app}\{#MyAppExeName}
 PrivilegesRequired=lowest
 
 [Languages]
